@@ -1,0 +1,79 @@
+// Схема базы данных веб-приложения для поиска ветеринарных клиник
+// и ухода за домашними животными (по концептуальной модели курсового проекта)
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Пользователи системы: гость, пользователь, администратор
+model User {
+  id           Int      @id @default(autoincrement()) // UserID
+  fullName     String // FullName
+  email        String   @unique // Email
+  passwordHash String // PasswordHash
+  role         String   @default("user") // Role: "user" | "admin"
+  pets         Pet[]
+  createdAt    DateTime @default(now())
+
+  @@map("users")
+}
+
+// Питомцы пользователей
+model Pet {
+  id        Int       @id @default(autoincrement()) // PetID
+  userId    Int // UserID (FK)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String // Name
+  species   String // Species (вид животного)
+  breed     String? // Breed
+  birthDate DateTime? // BirthDate
+  createdAt DateTime  @default(now())
+
+  @@map("pets")
+}
+
+// Справочник ветеринарных клиник
+model Clinic {
+  id           Int    @id @default(autoincrement()) // ClinicID
+  name         String // Name
+  address      String // Address
+  city         String // City
+  phone        String // Phone
+  website      String? // Website
+  workingHours String? // Часы работы
+  description  String? // Краткое описание услуг
+  createdAt    DateTime @default(now())
+
+  @@map("clinics")
+}
+
+// Категории статей по уходу
+model Category {
+  id          Int       @id @default(autoincrement()) // CategoryID
+  name        String    @unique // Name
+  description String? // Description
+  articles    Article[]
+
+  @@map("categories")
+}
+
+// Материалы по уходу за животными
+model Article {
+  id          Int       @id @default(autoincrement()) // ArticleID
+  categoryId  Int // CategoryID (FK)
+  category    Category  @relation(fields: [categoryId], references: [id])
+  title       String // Title
+  summary     String? // Краткое описание для списка
+  body        String // Body
+  publishedAt DateTime? // PublishedAt
+  isPublished Boolean   @default(false) // IsPublished
+  createdAt   DateTime  @default(now())
+
+  @@map("articles")
+}
