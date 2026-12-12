@@ -1,0 +1,7 @@
+# Настройки сборки для Netlify.
+# Команда сборки берётся отсюда автоматически — в интерфейсе ничего менять не нужно.
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
